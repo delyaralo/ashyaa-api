@@ -30,7 +30,7 @@ class OTPService
             'expires_at' => now()->addMinutes(self::EXPIRY_MINUTES),
         ]);
 
-        return $this->sendSms($phone, $code);
+        return $this->sendWhatsAppOtp($phone, $code);
     }
 
     public function verify(string $phone, string $code): bool
@@ -51,10 +51,11 @@ class OTPService
         return true;
     }
 
-    private function sendSms(string $phone, string $code): bool
+    private function sendWhatsAppOtp(string $phone, string $code): bool
     {
         $gatewayUrl = config('services.sms.gateway_url');
         $apiKey = config('services.sms.api_key');
+        $senderId = config('services.sms.sender_id');
 
         // In development, log the OTP instead of sending
         if (app()->environment('local')) {
@@ -62,17 +63,37 @@ class OTPService
             return true;
         }
 
+        $message = "کۆدی پشتڕاستکردنەوەی ئەشیاء: {$code}\nYour Ashyaa verification code is: {$code}";
+
         try {
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $apiKey,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
             ])->post($gatewayUrl, [
-                'phone' => $phone,
-                'message' => "Your Ashyaa verification code is: {$code}",
+                'recipient' => $phone,
+                'sender_id' => $senderId,
+                'type' => 'plain',
+                'message' => $message,
             ]);
 
-            return $response->successful();
+            if ($response->successful()) {
+                Log::info('WhatsApp OTP sent successfully', ['phone' => $phone]);
+                return true;
+            }
+
+            Log::error('WhatsApp OTP sending failed', [
+                'phone' => $phone,
+                'status' => $response->status(),
+                'response' => $response->json(),
+            ]);
+
+            return false;
         } catch (\Exception $e) {
-            Log::error('SMS sending failed', ['phone' => $phone, 'error' => $e->getMessage()]);
+            Log::error('WhatsApp OTP sending failed', [
+                'phone' => $phone,
+                'error' => $e->getMessage(),
+            ]);
             return false;
         }
     }

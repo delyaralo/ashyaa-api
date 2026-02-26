@@ -41,16 +41,13 @@ return [
     ],
 
     'sms' => [
-        'gateway_url' => env('SMS_GATEWAY_URL'),
+        'gateway_url' => env('SMS_GATEWAY_URL', 'https://gateway.standingtech.com/api/v4/sms/send'),
         'api_key' => env('SMS_API_KEY'),
-    ],
-
-    'mapbox' => [
-        'token' => env('MAPBOX_TOKEN'),
+        'sender_id' => env('SMS_SENDER_ID', 'AshyaaApp'),
     ],
 
     'fcm' => [
-        'server_key' => env('FCM_SERVER_KEY'),
+        'credentials_file' => env('FIREBASE_CREDENTIALS_FILE', storage_path('app/firebase-credentials.json')),
     ],
 
 ];
