@@ -27,6 +27,8 @@ class Listing extends Model
         'bid_count',
         'is_negotiable',
         'condition',
+        'weight',
+        'length',
         'city_id',
         'neighborhood',
         'lat',
@@ -51,6 +53,8 @@ class Listing extends Model
             'lng' => 'decimal:7',
             'bid_end_at' => 'datetime',
             'sold_at' => 'datetime',
+            'weight' => 'decimal:2',
+            'length' => 'decimal:2',
             'is_negotiable' => 'boolean',
             'is_featured' => 'boolean',
         ];

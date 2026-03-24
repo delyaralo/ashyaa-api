@@ -6,6 +6,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -28,11 +29,40 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Ashyaa Admin')
+            ->brandLogo(null)
+            ->favicon(null)
             ->colors([
                 'primary' => Color::Emerald,
-                'warning' => Color::Amber,
                 'danger' => Color::Red,
+                'gray' => Color::Zinc,
+                'info' => Color::Sky,
+                'success' => Color::Green,
+                'warning' => Color::Amber,
             ])
+            ->font('Inter')
+            ->darkMode(true)
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarFullyCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make()
+                    ->label('Marketplace')
+                    ->icon('heroicon-o-shopping-bag')
+                    ->collapsed(false),
+                NavigationGroup::make()
+                    ->label('Users')
+                    ->icon('heroicon-o-users')
+                    ->collapsed(false),
+                NavigationGroup::make()
+                    ->label('Communication')
+                    ->icon('heroicon-o-bell')
+                    ->collapsed(true),
+                NavigationGroup::make()
+                    ->label('Settings')
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->collapsed(true),
+            ])
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->globallySearchableAttributes(['title', 'name', 'phone'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([

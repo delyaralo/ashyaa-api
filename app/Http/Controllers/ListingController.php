@@ -65,6 +65,12 @@ class ListingController extends Controller
 
     public function show(Listing $listing): JsonResponse
     {
+        if ($listing->status !== 'active') {
+            if (!auth('sanctum')->check() || auth('sanctum')->id() !== $listing->user_id) {
+                abort(404);
+            }
+        }
+
         $listing->increment('view_count');
         $listing->load([
             'images',
@@ -92,6 +98,8 @@ class ListingController extends Controller
             'bid_duration_hours' => 'required_if:sell_type,bid,both|nullable|in:24,48,72',
             'is_negotiable' => 'boolean',
             'condition' => 'required|in:new,like_new,good,fair,poor',
+            'weight' => 'nullable|numeric|min:0.01|max:99999',
+            'length' => 'nullable|numeric|min:0.1|max:99999',
             'city_id' => 'required|exists:cities,id',
             'neighborhood' => 'nullable|string|max:100',
             'lat' => 'nullable|numeric',
@@ -122,11 +130,13 @@ class ListingController extends Controller
             'current_bid' => $request->bid_start_price,
             'is_negotiable' => $request->boolean('is_negotiable'),
             'condition' => $request->condition,
+            'weight' => $request->weight,
+            'length' => $request->length,
             'city_id' => $request->city_id,
             'neighborhood' => $request->neighborhood,
             'lat' => $request->lat,
             'lng' => $request->lng,
-            'status' => 'active',
+            'status' => 'pending_review',
         ]);
 
         // Upload images
@@ -142,7 +152,7 @@ class ListingController extends Controller
 
         $listing->load(['images', 'city', 'category']);
 
-        return response()->json(['listing' => $listing], 201);
+        return response()->json(['listing' => $listing, 'message' => 'Listing submitted for review.'], 201);
     }
 
     public function update(Request $request, Listing $listing): JsonResponse
@@ -157,10 +167,12 @@ class ListingController extends Controller
             'price' => 'sometimes|nullable|numeric|min:1000',
             'is_negotiable' => 'sometimes|boolean',
             'neighborhood' => 'sometimes|nullable|string|max:100',
+            'weight' => 'nullable|numeric',
+            'length' => 'nullable|numeric',
         ]);
 
         $listing->update($request->only([
-            'title', 'description', 'price', 'is_negotiable', 'neighborhood',
+            'title', 'description', 'price', 'is_negotiable', 'neighborhood', 'weight', 'length',
         ]));
 
         return response()->json(['listing' => $listing->fresh()]);
