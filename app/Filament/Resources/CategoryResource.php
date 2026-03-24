@@ -140,8 +140,7 @@ class CategoryResource extends Resource
                     ->label('Parent Category')
                     ->relationship('parent', 'name_en')
                     ->searchable()
-                    ->preload()
-                    ->nullable(),
+                    ->preload(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
